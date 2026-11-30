@@ -296,6 +296,7 @@ def create_box_verification(data=None):
         quality_check.packing_list = packing_list
         quality_check.material_request = packing_doc.material_request
         quality_check.warehouse = bay_warehouse
+        quality_check.destination_warehouse = packing_doc.destination_warehouse
 
     # Find existing verification row for this Box Item.
     quality_item = next(

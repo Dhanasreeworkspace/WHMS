@@ -87,8 +87,6 @@
    "options": "Pick List"
   },
   {
-   "fetch_from": "packing_list.destination_warehouse",
-   "fetch_if_empty": 1,
    "fieldname": "destination_warehouse",
    "fieldtype": "Link",
    "label": "Destination Warehouse",
@@ -135,7 +133,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-27 15:52:33.571436",
+ "modified": "2026-11-30 15:24:11.306372",
  "modified_by": "Administrator",
  "module": "Warehouse Management",
  "name": "Stock Quality Check",

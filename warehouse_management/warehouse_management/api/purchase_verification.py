@@ -234,6 +234,11 @@ def verify_purchase_receipt_item(data=None):
         sqc = frappe.new_doc("Stock Quality Check")
         sqc.purchase_receipt = pr.name
         sqc.warehouse = pr_item.warehouse
+        sqc.destination_warehouse = frappe.db.get_value(
+            "Warehouse",
+            pr_item.warehouse,
+            "main_warehouse",
+        )
 
     # Find existing verification row.
     sqc_item = next(
