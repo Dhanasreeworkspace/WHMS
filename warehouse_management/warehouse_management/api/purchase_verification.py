@@ -308,30 +308,17 @@ def verify_purchase_receipt_item(data=None):
 
 @frappe.whitelist(methods=["POST"])
 def complete_purchase_verification(data=None):
-    """Complete Purchase Receipt verification and submit Stock Quality Check."""
+    """Validate and submit Purchase Receipt Stock Quality Check."""
 
     data = frappe.parse_json(data) if data else frappe.form_dict
 
-    purchase_receipt = data.get("purchase_receipt")
-    pr = frappe.get_doc("Purchase Receipt", purchase_receipt)
+    stock_quality_check = data.get("stock_quality_check")
+    sqc = frappe.get_doc("Stock Quality Check", stock_quality_check)
 
-    sqc_name = frappe.db.get_value(
-        "Stock Quality Check",
-        {
-            "purchase_receipt": pr.name,
-            "docstatus": 0,
-        },
-        "name",
-    )
+    if sqc.docstatus != 0:
+        frappe.throw(_("Stock Quality Check is already submitted or cancelled."))
 
-    if not sqc_name:
-        frappe.throw(
-            _("No draft Stock Quality Check found for Purchase Receipt {0}.").format(
-                pr.name
-            )
-        )
-
-    sqc = frappe.get_doc("Stock Quality Check", sqc_name)
+    pr = frappe.get_doc("Purchase Receipt", sqc.purchase_receipt)
 
     # Validate all Purchase Receipt items are verified.
     for pr_item in pr.items:
