@@ -52,8 +52,7 @@
    "fieldname": "box",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Box",
-   "reqd": 1
+   "label": "Box"
   },
   {
    "fieldname": "verified_qty",
@@ -72,7 +71,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-13 16:00:21.338985",
+ "modified": "2026-11-27 16:14:57.040254",
  "modified_by": "Administrator",
  "module": "Warehouse Management",
  "name": "Stock Quality Check Item",

@@ -14,6 +14,7 @@
   "column_break_tpkg",
   "pick_list",
   "material_request",
+  "purchase_receipt",
   "section_break_myps",
   "items",
   "amended_from",
@@ -30,8 +31,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Packing List",
-   "options": "Packing List",
-   "reqd": 1
+   "options": "Packing List"
   },
   {
    "fieldname": "column_break_tpkg",
@@ -49,7 +49,8 @@
    "fieldname": "warehouse",
    "fieldtype": "Link",
    "label": "Warehouse",
-   "options": "Warehouse"
+   "options": "Warehouse",
+   "reqd": 1
   },
   {
    "fieldname": "section_break_myps",
@@ -87,6 +88,7 @@
   },
   {
    "fetch_from": "packing_list.destination_warehouse",
+   "fetch_if_empty": 1,
    "fieldname": "destination_warehouse",
    "fieldtype": "Link",
    "label": "Destination Warehouse",
@@ -121,13 +123,19 @@
    "fieldtype": "Int",
    "label": "Total Racked Items",
    "read_only": 1
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "fieldtype": "Link",
+   "label": "Purchase Receipt",
+   "options": "Purchase Receipt"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-13 16:07:26.247288",
+ "modified": "2026-11-27 15:52:33.571436",
  "modified_by": "Administrator",
  "module": "Warehouse Management",
  "name": "Stock Quality Check",
