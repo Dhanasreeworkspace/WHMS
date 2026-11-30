@@ -12,6 +12,7 @@ def get_racking_stock_quality_checks(warehouse):
         filters={
             "docstatus": 1,
             "destination_warehouse": warehouse,
+            "purchase_receipt": ["is", "not set"],
         },
         fields=[
             "name",
@@ -60,6 +61,42 @@ def get_racking_stock_quality_checks(warehouse):
         })
 
     return result
+
+
+@frappe.whitelist(methods=["GET"])
+def get_purchase_racking_stock_quality_checks(warehouse):
+    """Return submitted Purchase Receipt Stock Quality Checks pending racking."""
+
+    quality_checks = frappe.get_all(
+        "Stock Quality Check",
+        filters={
+            "docstatus": 1,
+            "destination_warehouse": warehouse,
+            "purchase_receipt": ["is", "set"],
+        },
+        fields=[
+            "name",
+            "purchase_receipt",
+            "warehouse",
+            "destination_warehouse",
+            "total_qc_passed",
+            "total_racked",
+        ],
+        order_by="creation desc",
+    )
+
+    return [
+        {
+            "stock_quality_check": row.name,
+            "purchase_receipt": row.purchase_receipt,
+            "racking_status": (
+                "In Progress" if flt(row.total_racked) > 0 else "To Start"
+            ),
+        }
+        for row in quality_checks
+        if flt(row.total_qc_passed) > 0
+        and flt(row.total_racked) < flt(row.total_qc_passed)
+    ]
 
 
 @frappe.whitelist(methods=["GET"])
@@ -458,16 +495,6 @@ def complete_racking(data=None):
     if stock_entry.docstatus != 0:
         frappe.throw(_("Stock Entry must be in Draft status."))
 
-    # Validate racking Stock Entry.
-    if (
-        stock_entry.stock_entry_type != "Material Transfer"
-        or not stock_entry.material_request
-        or not stock_entry.pick_list
-        or not stock_entry.from_warehouse
-        or not stock_entry.to_warehouse
-    ):
-        frappe.throw(_("Invalid racking Stock Entry."))
-
     if not stock_entry.items:
         frappe.throw(_("No items found in the Stock Entry."))
 
@@ -507,7 +534,7 @@ def complete_racking(data=None):
             "rack": bay_bin.rack,
             "bin": bay_bin.name,
             "uom": row.uom,
-            "quantity": row.qty,
+            "quantity": -flt(row.qty),
             "batch_no": row.get("batch_no"),
             "notes": f"Racking transfer from Bay {stock_entry.name}",
         }).insert(ignore_permissions=True)
