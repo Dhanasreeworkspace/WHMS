@@ -9,12 +9,13 @@
  "field_order": [
   "naming_series",
   "packing_list",
-  "warehouse",
-  "destination_warehouse",
-  "column_break_tpkg",
   "pick_list",
   "material_request",
   "purchase_receipt",
+  "purchase_order",
+  "column_break_tpkg",
+  "warehouse",
+  "destination_warehouse",
   "section_break_myps",
   "items",
   "amended_from",
@@ -83,6 +84,7 @@
    "fetch_if_empty": 1,
    "fieldname": "pick_list",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Pick List",
    "options": "Pick List"
   },
@@ -127,13 +129,19 @@
    "fieldtype": "Link",
    "label": "Purchase Receipt",
    "options": "Purchase Receipt"
+  },
+  {
+   "fieldname": "purchase_order",
+   "fieldtype": "Link",
+   "label": "Purchase Order",
+   "options": "Purchase Order"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-30 15:24:11.306372",
+ "modified": "2026-11-30 17:48:45.423740",
  "modified_by": "Administrator",
  "module": "Warehouse Management",
  "name": "Stock Quality Check",

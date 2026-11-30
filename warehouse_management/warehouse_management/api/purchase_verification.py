@@ -233,6 +233,7 @@ def verify_purchase_receipt_item(data=None):
     else:
         sqc = frappe.new_doc("Stock Quality Check")
         sqc.purchase_receipt = pr.name
+        sqc.purchase_order = pr_item.purchase_order
         sqc.warehouse = pr_item.warehouse
         sqc.destination_warehouse = frappe.db.get_value(
             "Warehouse",

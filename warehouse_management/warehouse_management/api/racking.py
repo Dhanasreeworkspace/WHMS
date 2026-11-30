@@ -77,6 +77,7 @@ def get_purchase_racking_stock_quality_checks(warehouse):
         fields=[
             "name",
             "purchase_receipt",
+            "purchase_order",
             "warehouse",
             "destination_warehouse",
             "total_qc_passed",
@@ -89,6 +90,10 @@ def get_purchase_racking_stock_quality_checks(warehouse):
         {
             "stock_quality_check": row.name,
             "purchase_receipt": row.purchase_receipt,
+            "purchase_order": row.purchase_order,
+            "supplier": frappe.db.get_value(
+                "Purchase Receipt", row.purchase_receipt, "supplier"
+            ),
             "racking_status": (
                 "In Progress" if flt(row.total_racked) > 0 else "To Start"
             ),
