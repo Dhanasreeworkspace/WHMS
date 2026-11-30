@@ -17,6 +17,9 @@ class PackingList(Document):
 		self.db_set("stock_status", "Packed")
 		self.update_box_counts()
 
+	def on_cancel(self):
+		self.revert_material_request_status()
+
 	def validate_packing_quantities(self, pick_list_doc):
 		"""
 		Validate total quantity packed across all Boxes
@@ -80,7 +83,6 @@ class PackingList(Document):
 			"Packed",
 			update_modified=False,
 		)
-	
 
 	def update_box_counts(self):
 		self.total_boxes = len(self.items)
@@ -92,3 +94,24 @@ class PackingList(Document):
 			self.total_boxes,
 			update_modified=False,
 		)
+
+	def revert_material_request_status(self):
+		"""Revert Material Request to Picked when Packing List is cancelled."""
+
+		if not self.material_request:
+			return
+
+		current_state = frappe.db.get_value(
+			"Material Request",
+			self.material_request,
+			"workflow_state",
+		)
+
+		if current_state == "Packed":
+			frappe.db.set_value(
+				"Material Request",
+				self.material_request,
+				"workflow_state",
+				"Picked",
+				update_modified=False,
+			)
