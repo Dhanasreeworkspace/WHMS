@@ -235,7 +235,7 @@ def get_item_storage_bins(warehouse, item_code=None, barcode=None):
     return {
         "item_code": item_code,
         "item_name": item.item_name,
-        "barcode": barcode or (item.barcodes[0].barcode if item.barcodes else None),
+        "barcode": [row.barcode for row in item.barcodes],
         "warehouse": warehouse,
         "storage_bins": bins,
     }
