@@ -211,7 +211,7 @@ def get_verification_box_items(packing_list, box_id, item_id=None, barcode=None)
     barcode_map = {}
 
     for row in barcodes:
-        barcode_map.setdefault(row.parent, row.barcode)
+        barcode_map.setdefault(row.parent, []).append(row.barcode)
 
     items = []
 
@@ -225,7 +225,7 @@ def get_verification_box_items(packing_list, box_id, item_id=None, barcode=None)
         items.append({
             "item_code": row.item,
             "item_name": item_names.get(row.item),
-            "barcode": barcode_map.get(row.item),
+            "barcode": barcode_map.get(row.item, []),
             "total_received_qty": row.qty,
             "total_verified_qty": verified_qty,
             "qc_passed_qty": qc_passed_qty,

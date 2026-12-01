@@ -147,7 +147,7 @@ def get_racking_sqc_items(stock_quality_check, item_code=None, barcode=None):
     barcode_map = {}
 
     for row in barcodes:
-        barcode_map.setdefault(row.parent, row.barcode)
+        barcode_map.setdefault(row.parent, []).append(row.barcode)
 
     # Aggregate item quantities across boxes.
     items_map = {}
@@ -157,7 +157,7 @@ def get_racking_sqc_items(stock_quality_check, item_code=None, barcode=None):
             items_map[row.item] = {
                 "item_code": row.item,
                 "item_name": item_details.get(row.item),
-                "barcode": barcode_map.get(row.item),
+                "barcode": barcode_map.get(row.item, []),
                 "verified_qty": 0,
                 "qc_passed_qty": 0,
                 "flagged_qty": 0,

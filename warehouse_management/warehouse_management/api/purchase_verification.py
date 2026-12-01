@@ -96,7 +96,7 @@ def get_purchase_receipts(warehouse):
 
 @frappe.whitelist(methods=["GET"])
 def get_purchase_receipt_items(purchase_receipt, item_code=None, barcode=None):
-    """Return Purchase Receipt items with verification quantities and first barcode."""
+    """Return Purchase Receipt items with verification quantities and all barcodes."""
 
     pr = frappe.get_doc("Purchase Receipt", purchase_receipt)
 
@@ -129,15 +129,14 @@ def get_purchase_receipt_items(purchase_receipt, item_code=None, barcode=None):
         filters={
             "parent": ["in", [row.item_code for row in items]],
             "parenttype": "Item",
-            "idx": 1,
         },
         fields=["parent", "barcode"],
     ) if items else []
 
-    barcode_map = {
-        row.parent: row.barcode
-        for row in barcodes
-    }
+    barcode_map = {}
+
+    for row in barcodes:
+        barcode_map.setdefault(row.parent, []).append(row.barcode)
 
     # Get verification quantities from Stock Quality Check.
     quality_items = frappe.get_all(
@@ -160,13 +159,12 @@ def get_purchase_receipt_items(purchase_receipt, item_code=None, barcode=None):
             {
                 "item_code": row.item_code,
                 "item_name": row.item_name,
-                "barcode": barcode_map.get(row.item_code),
+                "barcode": barcode_map.get(row.item_code, []),
                 "qty": row.qty,
                 "verified_qty": row.verified_quantity or 0,
                 "qc_passed_qty": flt(
                     quality_map[row.item_code].qc_passed_qty
                 ) if row.item_code in quality_map else 0,
-
                 "flagged_qty": flt(
                     quality_map[row.item_code].flagged_qty
                 ) if row.item_code in quality_map else 0,
