@@ -33,5 +33,12 @@
   "doctype": "Warehouse Type",
   "modified": "2026-11-26 09:33:27.861193",
   "name": "Consignment"
+ },
+ {
+  "description": "Damaged warehouse",
+  "docstatus": 0,
+  "doctype": "Warehouse Type",
+  "modified": "2026-12-02 10:42:20.849547",
+  "name": "Damaged"
  }
 ]
