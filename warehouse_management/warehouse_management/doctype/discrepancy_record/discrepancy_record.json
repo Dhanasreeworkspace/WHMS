@@ -16,12 +16,15 @@
   "section_break_mwrs",
   "item_code",
   "item_name",
+  "affected_qty",
+  "uom",
+  "image_1",
+  "image_2",
+  "image_3",
+  "column_break_gyut",
   "box",
   "rack",
   "bin",
-  "column_break_gyut",
-  "affected_qty",
-  "uom",
   "photo",
   "remarks"
  ],
@@ -137,12 +140,27 @@
    "fieldtype": "Data",
    "label": "Image URL",
    "options": "URL"
+  },
+  {
+   "fieldname": "image_1",
+   "fieldtype": "Attach",
+   "label": "Image 1"
+  },
+  {
+   "fieldname": "image_2",
+   "fieldtype": "Attach",
+   "label": "Image 2"
+  },
+  {
+   "fieldname": "image_3",
+   "fieldtype": "Attach",
+   "label": "Image 3"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-17 14:24:22.091111",
+ "modified": "2026-12-22 10:18:48.993856",
  "modified_by": "Administrator",
  "module": "Warehouse Management",
  "name": "Discrepancy Record",

@@ -5,21 +5,21 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 from frappe.model.document import Document
+from frappe.utils.file_manager import save_file
 from warehouse_management.utils import get_warehouse_managers
 
 
 class DiscrepancyRecord(Document):
-	pass
+    pass
 
 
 @frappe.whitelist()
-def create_discrepancy_record(data):
+def create_discrepancy_record():
     """
     Create a Discrepancy Record from Picking or Packing.
     """
 
-    if isinstance(data, str):
-        data = frappe.parse_json(data)
+    data = frappe.form_dict
 
     discrepancy_process = data.get("discrepancy_process")
     discrepancy_type = data.get("discrepancy_type")
@@ -42,9 +42,7 @@ def create_discrepancy_record(data):
         if rack_warehouse != warehouse:
             frappe.throw(
                 _("Rack {0} belongs to warehouse {1}, not {2}.").format(
-                    rack,
-                    rack_warehouse,
-                    warehouse,
+                    rack, rack_warehouse, warehouse
                 )
             )
 
@@ -54,9 +52,7 @@ def create_discrepancy_record(data):
         if bin_warehouse != warehouse:
             frappe.throw(
                 _("Storage Bin {0} belongs to warehouse {1}, not {2}.").format(
-                    bin,
-                    bin_warehouse,
-                    warehouse,
+                    bin, bin_warehouse, warehouse
                 )
             )
 
@@ -78,6 +74,13 @@ def create_discrepancy_record(data):
     doc.photo = photo
 
     doc.insert()
+
+    doc.image_1 = save_discrepancy_image("image_1", doc.name)
+    doc.image_2 = save_discrepancy_image("image_2", doc.name)
+    doc.image_3 = save_discrepancy_image("image_3", doc.name)
+
+    doc.save()
+
     managers = notify_warehouse_managers(doc)
 
     return {
@@ -86,6 +89,23 @@ def create_discrepancy_record(data):
         "data": doc.name,
         "managers": managers,
     }
+
+
+def save_discrepancy_image(fieldname, docname):
+    file = frappe.request.files.get(fieldname)
+
+    if not file:
+        return None
+
+    file_doc = save_file(
+        file.filename,
+        file.stream.read(),
+        "Discrepancy Record",
+        docname,
+        is_private=1
+    )
+
+    return file_doc.file_url
 
 
 def notify_warehouse_managers(discrepancy):
