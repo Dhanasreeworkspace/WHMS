@@ -239,6 +239,11 @@ scheduler_events = {
 	"daily": [
 		"warehouse_management.tasks.check_critical_stock"
 	],
+	"cron": {
+		"0 0 * * *": [
+			"warehouse_management.events.external_stock.scheduled_external_stock_sync"
+		]
+	}
 }
 
 # Testing
