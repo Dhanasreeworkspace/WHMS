@@ -611,7 +611,7 @@ def initial_external_stock_sync():
                 doc = frappe.get_doc({
                     "doctype": "Stock Reconciliation",
                     "company": company,
-                    "purpose": "Stock Reconciliation",
+                    "purpose": "Opening Stock",
                     "items": reconciliation_batch,
                 })
 
