@@ -244,9 +244,9 @@ scheduler_events = {
 	# 		"warehouse_management.events.external_stock.scheduled_external_stock_sync"
 	# 	]
 	# },
-    "weekly_long": [
-        "warehouse_management.events.external_stock.initial_external_stock_sync"
-    ],
+	"weekly_long": [
+		"warehouse_management.events.external_stock.run_initial_stock_sync"
+	],
 }
 
 # Testing

@@ -470,7 +470,9 @@ def initial_external_stock_sync():
 
     company = frappe.defaults.get_user_default("Company")
 
-    # Fetch all Axanta product IDs.
+    # Get previously completed Item-Warehouse combinations.
+    completed_items = get_completed_opening_stock_items(company)
+
     external_products = fetch_external_erp_records(
         "product.product",
         [],
@@ -485,6 +487,7 @@ def initial_external_stock_sync():
         "total_products": len(product_ids),
         "created_items": [],
         "reconciliation_count": 0,
+        "skipped_existing": 0,
         "failed": [],
         "skipped": [],
     }
@@ -522,7 +525,7 @@ def initial_external_stock_sync():
                 })
                 continue
 
-            if not product.get("default_code"):
+            if not product.get("default_code") or not product["default_code"].strip():
                 result["skipped"].append({
                     "product_id": product_id,
                     "reason": "SKU not found",
@@ -554,6 +557,12 @@ def initial_external_stock_sync():
                     continue
 
                 for warehouse in set(location_map.values()):
+
+                    # Skip already submitted Opening Stock entries.
+                    if (item_code, warehouse) in completed_items:
+                        result["skipped_existing"] += 1
+                        continue
+
                     external_qty = balances.get(product_id, {}).get(warehouse, 0)
 
                     save_axanta_stock_balance(
@@ -568,6 +577,11 @@ def initial_external_stock_sync():
                             "warehouse": warehouse,
                             "reason": "Negative stock quantity",
                         })
+                        continue
+
+                    erp_qty = flt(get_stock_balance(item_code, warehouse))
+
+                    if erp_qty == external_qty:
                         continue
 
                     reconciliation_items.append({
@@ -597,16 +611,6 @@ def initial_external_stock_sync():
                 j:j + BATCH_SIZE
             ]
 
-            reconciliation_batch = [
-                row for row in reconciliation_batch
-                if flt(row["qty"]) != flt(
-                    get_stock_balance(row["item_code"], row["warehouse"])
-                )
-            ]
-
-            if not reconciliation_batch:
-                continue
-
             try:
                 doc = frappe.get_doc({
                     "doctype": "Stock Reconciliation",
@@ -618,6 +622,12 @@ def initial_external_stock_sync():
 
                 doc.insert(ignore_permissions=True)
                 doc.submit()
+
+                # Mark these combinations as completed.
+                completed_items.update(
+                    (row["item_code"], row["warehouse"])
+                    for row in reconciliation_batch
+                )
 
                 result["reconciliation_count"] += 1
 
@@ -641,8 +651,10 @@ def initial_external_stock_sync():
         frappe.db.commit()
 
         frappe.logger("external_stock").info(
-            f"Initial stock sync processed {min(i + BATCH_SIZE, len(product_ids))} "
-            f"of {len(product_ids)} products."
+            f"Initial stock sync processed "
+            f"{min(i + BATCH_SIZE, len(product_ids))} "
+            f"of {len(product_ids)} products. "
+            f"Completed combinations: {len(completed_items)}"
         )
 
     result["created_count"] = len(result["created_items"])
@@ -650,3 +662,43 @@ def initial_external_stock_sync():
     result["skipped_count"] = len(result["skipped"])
 
     return result
+
+
+def get_completed_opening_stock_items(company):
+    """Get Item-Warehouse combinations already processed through Opening Stock."""
+
+    reconciliations = frappe.get_all(
+        "Stock Reconciliation",
+        filters={
+            "company": company,
+            "purpose": "Opening Stock",
+            "docstatus": 1,
+        },
+        pluck="name",
+    )
+
+    if not reconciliations:
+        return set()
+
+    items = frappe.get_all(
+        "Stock Reconciliation Item",
+        filters={
+            "parent": ["in", reconciliations],
+            "parenttype": "Stock Reconciliation",
+            "parentfield": "items",
+        },
+        fields=["item_code", "warehouse"],
+    )
+
+    return {
+        (row.item_code, row.warehouse)
+        for row in items
+    }
+
+
+def run_initial_stock_sync():
+    frappe.enqueue(
+        "warehouse_management.events.external_stock.initial_external_stock_sync",
+        queue="long",
+        timeout=7200,
+    )
