@@ -285,7 +285,7 @@ def sync_external_stock():
     item_codes = list({
         product["default_code"].strip()
         for product in products.values()
-        if product.get("default_code")
+        if product.get("default_code") and product["default_code"].strip()
     })
 
     existing_items = {
@@ -309,11 +309,29 @@ def sync_external_stock():
         if not product:
             result["skipped"].append({
                 "product_id": product_id,
+                "reason": "Product details not found",
+            })
+            continue
+
+        if not product.get("default_code") or not product["default_code"].strip():
+            result["skipped"].append({
+                "product_id": product_id,
                 "reason": "SKU not found",
             })
             continue
 
         item_code = product["default_code"].strip()
+        item_balances = balances.get(product_id, {})
+
+        # Process only products having positive stock.
+        positive_balances = {
+            warehouse: qty
+            for warehouse, qty in item_balances.items()
+            if qty > 0
+        }
+
+        if not positive_balances:
+            continue
 
         try:
             item = existing_items.get(item_code)
@@ -339,32 +357,13 @@ def sync_external_stock():
                 })
                 continue
 
-            for warehouse in set(location_map.values()):
-                external_qty = balances.get(product_id, {}).get(warehouse, 0)
+            for warehouse, external_qty in positive_balances.items():
 
                 save_axanta_stock_balance(
                     item_code=item_code,
                     warehouse=warehouse,
                     system_qty=external_qty,
                 )
-
-                # Skip negative quantities
-                if external_qty < 0:
-                    result["skipped"].append({
-                        "item_code": item_code,
-                        "warehouse": warehouse,
-                        "reason": "Negative stock quantity",
-                    })
-
-                    frappe.log_error(
-                        title="External ERP Stock Sync - Negative Quantity",
-                        message=(
-                            f"Item: {item_code}\n"
-                            f"Warehouse: {warehouse}\n"
-                            f"External ERP Quantity: {external_qty}"
-                        ),
-                    )
-                    continue
 
                 erp_qty = flt(get_stock_balance(item_code, warehouse))
 
@@ -533,6 +532,17 @@ def initial_external_stock_sync():
                 continue
 
             item_code = product["default_code"].strip()
+            item_balances = balances.get(product_id, {})
+
+            # Process only products having positive stock.
+            positive_balances = {
+                warehouse: qty
+                for warehouse, qty in item_balances.items()
+                if qty > 0
+            }
+
+            if not positive_balances:
+                continue
 
             try:
                 item_exists = frappe.db.exists("Item", item_code)
@@ -556,28 +566,18 @@ def initial_external_stock_sync():
                     })
                     continue
 
-                for warehouse in set(location_map.values()):
+                for warehouse, external_qty in positive_balances.items():
 
                     # Skip already submitted Opening Stock entries.
                     if (item_code, warehouse) in completed_items:
                         result["skipped_existing"] += 1
                         continue
 
-                    external_qty = balances.get(product_id, {}).get(warehouse, 0)
-
                     save_axanta_stock_balance(
                         item_code=item_code,
                         warehouse=warehouse,
                         system_qty=external_qty,
                     )
-
-                    if external_qty < 0:
-                        result["skipped"].append({
-                            "item_code": item_code,
-                            "warehouse": warehouse,
-                            "reason": "Negative stock quantity",
-                        })
-                        continue
 
                     erp_qty = flt(get_stock_balance(item_code, warehouse))
 
