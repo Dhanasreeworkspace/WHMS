@@ -612,6 +612,7 @@ def initial_external_stock_sync():
                     "doctype": "Stock Reconciliation",
                     "company": company,
                     "purpose": "Opening Stock",
+                    "expense_account": "Temporary Opening - H",
                     "items": reconciliation_batch,
                 })
 
